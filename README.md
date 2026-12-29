@@ -49,7 +49,9 @@ Five failed guesses per minute are allowed per IPv4 address or IPv6 /64. Success
 
 ## Static Caching
 
-Enabling protection clears the configured Statamic static cache. Protected frontend responses opt out of Statamic's cache writer without changing the site's configuration. Turning protection off allows the configured strategy to cache public responses again.
+Enabling protection clears the configured Statamic static cache, before and after the settings are stored. A page that was still rendering during the save is not kept: the addon reads the stored settings again just before Statamic writes a page, and once more right after. Saving the settings again while protection is on also clears the cache again.
+
+Protected frontend responses opt out of Statamic's cache writer without changing the site's configuration. Turning protection off allows the configured strategy to cache public responses again.
 
 If you deploy settings outside the CP, drain existing requests and clear static files on **each** serving node before taking it back online. PHP cannot remove a response already held by an external CDN: purge that cache separately when enabling the wall.
 
