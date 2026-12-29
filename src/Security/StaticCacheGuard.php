@@ -16,13 +16,17 @@ class StaticCacheGuard
 
     public function synchronize(bool $enabled, ?string $fingerprint = null): void
     {
+        if (! config('statamic.static_caching.strategy')) {
+            return;
+        }
+
         if (! $enabled) {
             $this->cache->forget($this->cacheKey());
 
             return;
         }
 
-        if (config('statamic.static_caching.strategy') && $fingerprint && $this->cache->get($this->cacheKey()) !== $fingerprint) {
+        if ($fingerprint && $this->cache->get($this->cacheKey()) !== $fingerprint) {
             $this->staticCache->flush();
             $this->cache->forever($this->cacheKey(), $fingerprint);
         }

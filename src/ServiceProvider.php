@@ -3,6 +3,7 @@
 namespace Noo\PasswordProtect;
 
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Database\QueryException;
 use Illuminate\Routing\Events\RouteMatched;
 use Noo\PasswordProtect\Fieldtypes\ProtectedPassword;
 use Noo\PasswordProtect\Http\Middleware\PasswordProtect;
@@ -54,12 +55,21 @@ class ServiceProvider extends AddonServiceProvider
 
         $passwordHash = $passwords->passwordHash($settings);
         $authorizationSalt = $passwords->authorizationSalt($settings) ?? PasswordSettings::LEGACY_SALT;
-        app(StaticCacheGuard::class)->synchronize(
-            $passwords->isEnabled($settings),
-            $passwordHash !== null
-                ? app(PasswordAccess::class)->fingerprint($passwordHash, $authorizationSalt)
-                : null,
-        );
+
+        try {
+            app(StaticCacheGuard::class)->synchronize(
+                $passwords->isEnabled($settings),
+                $passwordHash !== null
+                    ? app(PasswordAccess::class)->fingerprint($passwordHash, $authorizationSalt)
+                    : null,
+            );
+        } catch (QueryException $exception) {
+            // Database cache tables do not exist until the first migration has run. Let
+            // console commands start without them; the next start tries again.
+            if (! $this->app->runningInConsole()) {
+                throw $exception;
+            }
+        }
     }
 
     private function configureAuthorizationCookie(): void
