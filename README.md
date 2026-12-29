@@ -32,10 +32,12 @@ A middleware intercepts frontend requests and Statamic's REST API, GraphQL, and 
 
 1. Is password protection enabled with a password set? If not, pass through.
 2. Is this the exact CP route or one of its child segments? Pass through.
-3. Is this the password form itself? Pass through.
+3. Is this the site password form or Statamic's account activation form? Pass through.
 4. Is the visitor logged into Statamic with the `access cp` permission? Pass through.
 5. Does the session or HttpOnly authorization cookie contain a fingerprint for the current password and authorization generation? Pass through.
 6. Otherwise, return HTTP 401 with JSON for REST, GraphQL, and clients requesting JSON; redirect HTML visitors to the password form. The named form route is `statamic.password-protect.show` (normally `/!/statamic-password-protect/password`). Unrelated routes in the application's `api` middleware group are not covered.
+
+Invited editors can open their invitation and set their account password without entering the site password. Statamic validates the invitation. Opening the link does not unlock the site.
 
 After entering the correct password, visitors are redirected to the home page. Authorization persists for the browser session. Changing the password or disabling and re-enabling protection invalidates every existing authorization.
 

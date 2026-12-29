@@ -18,6 +18,7 @@ use Noo\PasswordProtect\Security\PasswordSettings;
 use Noo\PasswordProtect\Security\StaticCacheGuard;
 use Noo\PasswordProtect\ServiceProvider;
 use Rebing\GraphQL\GraphQLController;
+use Statamic\Auth\Passwords\PasswordReset;
 use Statamic\Events\AddonSettingsSaving;
 use Statamic\Facades\Addon;
 use Statamic\Facades\User;
@@ -342,6 +343,44 @@ it('does not protect exact CP routes', function () {
 
     expect($response->headers->get('Location'))
         ->not->toBe(route('statamic.password-protect.show'));
+});
+
+it('lets invited editors set their account password without unlocking the site', function () {
+    config(['auth.providers.users.driver' => 'statamic']);
+    enablePasswordProtection();
+    $editor = User::make()->email('invited@example.com')->makeSuper();
+    $editor->save();
+
+    try {
+        $token = $editor->generateActivateAccountToken();
+        $invitation = PasswordReset::url($token, PasswordReset::BROKER_ACTIVATIONS);
+        $action = route('statamic.account.activate.action');
+        $form = [
+            'email' => $editor->email(),
+            'token' => $token,
+            'password' => 'New account password 42!',
+            'password_confirmation' => 'New account password 42!',
+        ];
+
+        $this->get($invitation)->assertOk()->assertCookieMissing(PasswordAccess::COOKIE);
+        $this->post($action, ['token' => 'invalid'] + $form)->assertSessionHasErrors('email');
+        $this->post($action, ['password_confirmation' => 'mismatch'] + $form)->assertSessionHasErrors('password');
+        $this->post($action, $form)->assertSessionHasNoErrors()->assertCookieMissing(PasswordAccess::COOKIE);
+
+        expect(Hash::check($form['password'], User::find($editor->id())->getAuthPassword()))->toBeTrue();
+        $this->get('/about')->assertRedirect(route('statamic.password-protect.show'));
+    } finally {
+        $editor->delete();
+    }
+});
+
+it('keeps ordinary password resets behind the site password', function () {
+    enablePasswordProtection();
+
+    $this->get(route('statamic.password.reset', 'example'))
+        ->assertRedirect(route('statamic.password-protect.show'));
+    $this->post(route('statamic.password.reset.action'))
+        ->assertRedirect(route('statamic.password-protect.show'));
 });
 
 it('does protect frontend paths that merely start with the CP route', function (string $path) {

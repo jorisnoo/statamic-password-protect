@@ -70,6 +70,8 @@ class PasswordProtect
         return in_array($name, [
             'statamic.password-protect.show',
             'statamic.password-protect.verify',
+            'statamic.account.activate',
+            'statamic.account.activate.action',
         ], true);
     }
 
