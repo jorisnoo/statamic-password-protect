@@ -4,7 +4,6 @@ namespace Noo\PasswordProtect\Listeners;
 
 use Illuminate\Validation\ValidationException;
 use Noo\PasswordProtect\Fieldtypes\ProtectedPassword;
-use Noo\PasswordProtect\Security\PasswordAccess;
 use Noo\PasswordProtect\Security\PasswordSettings;
 use Noo\PasswordProtect\Security\StaticCacheGuard;
 use Statamic\Events\AddonSettingsSaving;
@@ -13,7 +12,6 @@ class PrepareAddonSettings
 {
     public function __construct(
         private PasswordSettings $passwords,
-        private PasswordAccess $access,
         private StaticCacheGuard $staticCache,
     ) {
     }
@@ -58,8 +56,11 @@ class PrepareAddonSettings
         }
 
         $settings->set('authorization_salt', $salt);
-        $fingerprint = $password !== null ? $this->access->fingerprint($password, $salt) : null;
 
-        $this->staticCache->synchronize($enabled, $fingerprint);
+        // Remove most pages before protection goes live, so little is left to delete while
+        // other requests start with the new settings. ClearStaticCacheAfterSave finishes it.
+        if ($enabled && ! $existingEnabled) {
+            $this->staticCache->clear();
+        }
     }
 }
