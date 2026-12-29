@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0] - 2026-12-30
+
+### Breaking
+
+- Requires PHP 8.4 or later. Sites on PHP 8.3 should upgrade PHP before updating the addon.
+
+### Fixed
+
+- Invited editors can activate their control panel account while the site password is on. Opening the invitation does not unlock the site.
+- Turning protection on no longer leaves behind a public page that was still rendering during the save. Upgraded sites with static caching clear their static pages once.
+- The first migration no longer fails when the cache is stored in a database table that does not exist yet.
+
 ## [0.3.0] - 2026-11-19
 
 ### Breaking
