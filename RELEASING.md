@@ -18,7 +18,7 @@ vendor/bin/pest
 
 Install the project’s normal dependencies first. The helper runs these checks when publishing; dry-run prints them without executing them. Run any additional checks needed for the changed behavior before committing.
 
-Pull requests and branch pushes run the PHP and Testbench compatibility matrix. Require the aggregate `Package checks` status on `main`. Review dependency PRs normally; the repository does not automatically merge them.
+Release pull requests and `main` run the PHP and Testbench compatibility matrix. Require the aggregate `Package checks` status on `main`. Review dependency PRs normally; the repository does not automatically merge them.
 
 ## Release
 
